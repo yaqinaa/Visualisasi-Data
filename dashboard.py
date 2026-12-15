@@ -259,18 +259,42 @@ st.markdown(
 
 col_state1, col_state2 = st.columns(2)
 
+CONTAINER_HEIGHT = 500
+
+# Grafik kiri
 with col_state1:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.net_loss_by_state()
+    with st.container(height=CONTAINER_HEIGHT, border=True):
+
+        fig_loss = advanced.net_loss_by_state()
+
+        fig_loss.update_layout(height=420)
+
+        fig_loss.update_traces(
+            textfont=dict(color="#FFFFFF")
         )
 
+        responsive_plotly(fig_loss)
+
+
+# Grafik kanan
 with col_state2:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.margin_by_state()
+    with st.container(height=CONTAINER_HEIGHT, border=True):
+
+        fig_margin = advanced.margin_by_state()
+
+        # Tinggi grafik menyesuaikan jumlah State
+        total_states = filtered_data["State"].nunique()
+
+        fig_margin.update_layout(
+            height=max(420, total_states * 28 + 100),
+            dragmode=False
         )
 
+        fig_margin.update_traces(
+            textfont=dict(color="#FFFFFF")
+        )
+
+        responsive_plotly(fig_margin)
 
 # 9. Product Profitability Analysis
 st.markdown(
