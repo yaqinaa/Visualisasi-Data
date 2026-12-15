@@ -14,6 +14,7 @@ from map import MapSalesState
 from Bubble_Chart import BubbleSalesProfit
 from Bar_Chart_Lowest_Profit import BarLowestProfitCity
 from Discount_Analytics import DiscountAnalytics
+from Furniture_Diagnostics import FurnitureDiagnostics
 
 # --- CONFIG & STYLING ---
 st.set_page_config(
@@ -221,4 +222,26 @@ with col_d2:
     with st.container(border=True):
         responsive_plotly(
             discount_chart.loss_by_tier()
+        )
+
+# 7. Furniture Diagnostic Analysis
+st.markdown(
+    '<p class="section-title">Furniture Margin Diagnostic Analysis</p>',
+    unsafe_allow_html=True
+)
+
+furniture_diag = FurnitureDiagnostics(filtered_data)
+
+col_f1, col_f2 = st.columns(2)
+
+with col_f1:
+    with st.container(border=True):
+        responsive_plotly(
+            furniture_diag.sales_profit_chart()
+        )
+
+with col_f2:
+    with st.container(border=True):
+        responsive_plotly(
+            furniture_diag.discount_loss_chart()
         )
