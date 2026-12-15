@@ -282,16 +282,54 @@ with col_state2:
 
         fig_margin = advanced.margin_by_state()
 
-        # Tinggi grafik menyesuaikan jumlah State
         total_states = filtered_data["State"].nunique()
+
+        # Menghitung margin setiap State
+        state_summary = filtered_data.groupby("State").agg(
+            Sales=("Sales", "sum"),
+            Profit=("Profit", "sum")
+        )
+
+        margins = (
+            state_summary["Profit"] /
+            state_summary["Sales"].replace(0, float("nan"))
+        ) * 100
+
+        margins = margins.dropna()
+
+        min_margin = min(margins.min(), 0) if not margins.empty else 0
+        max_margin = max(margins.max(), 0) if not margins.empty else 0
+
+        # Memberikan ruang tambahan untuk label angka
+        padding = max((max_margin - min_margin) * 0.15, 5)
 
         fig_margin.update_layout(
             height=max(420, total_states * 28 + 100),
-            dragmode=False
+            dragmode=False,
+            bargap=0.25
+        )
+
+        fig_margin.update_xaxes(
+            range=[
+                min_margin - padding,
+                max_margin + padding
+            ],
+            ticksuffix="%",
+            zeroline=True
+        )
+
+        fig_margin.update_yaxes(
+            automargin=True,
+            tickfont=dict(size=11)
         )
 
         fig_margin.update_traces(
-            textfont=dict(color="#FFFFFF")
+            textposition="outside",
+            textfont=dict(
+                color="#FFFFFF",
+                size=11
+            ),
+            cliponaxis=False
         )
 
         responsive_plotly(fig_margin)
