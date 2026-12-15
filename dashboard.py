@@ -247,61 +247,86 @@ with col_f2:
             furniture_diag.discount_loss_chart()
         )
 
-# Advanced Performance & Risk Analysis
+# --- INIT ADVANCED CHART ---
+advanced = SuperstoreAdvancedAnalytics(filtered_data)
+
+
+# 8. State Profitability Analysis
 st.markdown(
-    '<p class="section-title">Advanced Performance & Risk Analysis</p>',
+    '<p class="section-title">State Profitability Analysis</p>',
     unsafe_allow_html=True
 )
 
-advanced = SuperstoreAdvancedAnalytics(filtered_data)
+col_state1, col_state2 = st.columns(2)
 
-# Visualisasi 1 dan 2
-c1, c2 = st.columns(2)
-
-with c1:
+with col_state1:
     with st.container(border=True):
         responsive_plotly(
             advanced.net_loss_by_state()
         )
 
-with c2:
+with col_state2:
     with st.container(border=True):
         responsive_plotly(
-            advanced.profit_by_subcategory()
+            advanced.margin_by_state()
         )
 
-# Visualisasi 3 dan 4
-c3, c4 = st.columns(2)
 
-with c3:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.top_loss_customers()
-        )
+# 9. Product Profitability Analysis
+st.markdown(
+    '<p class="section-title">Product Profitability Analysis</p>',
+    unsafe_allow_html=True
+)
 
-with c4:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.region_performance()
-        )
-
-# Visualisasi 5
 with st.container(border=True):
     responsive_plotly(
-        advanced.margin_by_state()
+        advanced.profit_by_subcategory()
     )
 
-# Visualisasi 6 dan 7
-c5, c6 = st.columns(2)
 
-with c5:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.monthly_seasonality()
-        )
+# 10. Customer Profitability Analysis
+st.markdown(
+    '<p class="section-title">Customer Profitability Analysis</p>',
+    unsafe_allow_html=True
+)
 
-with c6:
-    with st.container(border=True):
-        responsive_plotly(
-            advanced.shipping_preference()
-        )
+with st.container(border=True):
+    responsive_plotly(
+        advanced.top_loss_customers()
+    )
+
+
+# 11. Regional Performance Analysis
+st.markdown(
+    '<p class="section-title">Regional Performance Analysis</p>',
+    unsafe_allow_html=True
+)
+
+with st.container(border=True):
+    responsive_plotly(
+        advanced.region_performance()
+    )
+
+
+# 12. Seasonal Performance Analysis
+st.markdown(
+    '<p class="section-title">Seasonal Performance Analysis</p>',
+    unsafe_allow_html=True
+)
+
+with st.container(border=True):
+    responsive_plotly(
+        advanced.monthly_seasonality()
+    )
+
+
+# 13. Shipping Method Analysis
+st.markdown(
+    '<p class="section-title">Shipping Method Analysis</p>',
+    unsafe_allow_html=True
+)
+
+with st.container(border=True):
+    responsive_plotly(
+        advanced.shipping_preference()
+    )
