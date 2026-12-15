@@ -13,6 +13,7 @@ from BarChart_top_customer import Bar7
 from map import MapSalesState
 from Bubble_Chart import BubbleSalesProfit
 from Bar_Chart_Lowest_Profit import BarLowestProfitCity
+from Discount_Analytics import DiscountAnalytics
 
 # --- CONFIG & STYLING ---
 st.set_page_config(
@@ -199,3 +200,40 @@ with col_risk1:
     with st.container(border=True): responsive_plotly(chart_bubble.plot(year=year_opt))
 with col_risk2:
     with st.container(border=True): responsive_plotly(chart_low.plot(year=year_opt))
+
+# 6. Diagnostic Analytics
+st.markdown(
+    '<p class="section-title">Diagnostic Analytics – Discount & Profitability</p>',
+    unsafe_allow_html=True
+)
+
+discount = DiscountAnalytics(filtered_data)
+
+# Discount Tier Analysis
+col_d1, col_d2 = st.columns(2)
+
+with col_d1:
+    with st.container(border=True):
+        responsive_plotly(discount.profit_by_tier())
+
+with col_d2:
+    with st.container(border=True):
+        responsive_plotly(discount.loss_by_tier())
+
+# Correlation & Furniture Analysis
+col_d3, col_d4 = st.columns(2)
+
+with col_d3:
+    with st.container(border=True):
+        responsive_plotly(discount.correlation())
+
+with col_d4:
+    with st.container(border=True):
+        if filtered_data['Category'].eq('Furniture').any():
+            responsive_plotly(discount.furniture())
+        else:
+            st.info("Tidak ada data Furniture pada filter ini.")
+
+# Geographic Discount Analysis
+with st.container(border=True):
+    responsive_plotly(discount.cities())
