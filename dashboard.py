@@ -247,7 +247,6 @@ with col_f2:
             furniture_diag.discount_loss_chart()
         )
 
-
 # --- INIT ADVANCED CHART ---
 advanced = SuperstoreAdvancedAnalytics(filtered_data)
 
@@ -268,12 +267,9 @@ with col_state1:
 
 with col_state2:
     with st.container(border=True):
-        with st.container(height=430, border=False):
-            st.plotly_chart(
-                advanced.margin_by_state(),
-                use_container_width=True,
-                config={"responsive": True}
-            )
+        responsive_plotly(
+            advanced.margin_by_state()
+        )
 
 
 # 9. Product Profitability Analysis
