@@ -250,8 +250,30 @@ with col_f2:
 # --- INIT ADVANCED CHART ---
 advanced = SuperstoreAdvancedAnalytics(filtered_data)
 
+# --- INIT ADVANCED CHART ---
+advanced = SuperstoreAdvancedAnalytics(filtered_data)
 
-# 8. State Profitability Analysis
+
+def render_advanced(fig):
+    fig.update_layout(
+        autosize=True,
+        font=dict(
+            family="Arial",
+            size=12
+        )
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={"scrollZoom": False}
+    )
+
+
+# ==========================================
+# 8. STATE PROFITABILITY ANALYSIS
+# ==========================================
+
 st.markdown(
     '<p class="section-title">State Profitability Analysis</p>',
     unsafe_allow_html=True
@@ -261,134 +283,110 @@ col_state1, col_state2 = st.columns(2)
 
 CONTAINER_HEIGHT = 500
 
-# Grafik kiri
+# Net Loss by State
 with col_state1:
-    with st.container(height=CONTAINER_HEIGHT, border=True):
-
-        fig_loss = advanced.net_loss_by_state()
-
-        fig_loss.update_layout(height=420)
-
-        fig_loss.update_traces(
-            textfont=dict(color="#FFFFFF")
+    with st.container(
+        height=CONTAINER_HEIGHT,
+        border=True
+    ):
+        render_advanced(
+            advanced.net_loss_by_state()
         )
 
-        responsive_plotly(fig_loss)
-
-
-# Grafik kanan
+# Profit Margin by State
 with col_state2:
-    with st.container(height=CONTAINER_HEIGHT, border=True):
-
-        fig_margin = advanced.margin_by_state()
-
-        total_states = filtered_data["State"].nunique()
-
-        # Menghitung margin setiap State
-        state_summary = filtered_data.groupby("State").agg(
-            Sales=("Sales", "sum"),
-            Profit=("Profit", "sum")
+    with st.container(
+        height=CONTAINER_HEIGHT,
+        border=True
+    ):
+        render_advanced(
+            advanced.margin_by_state()
         )
 
-        margins = (
-            state_summary["Profit"] /
-            state_summary["Sales"].replace(0, float("nan"))
-        ) * 100
 
-        margins = margins.dropna()
+# ==========================================
+# 9. PRODUCT PROFITABILITY ANALYSIS
+# ==========================================
 
-        min_margin = min(margins.min(), 0) if not margins.empty else 0
-        max_margin = max(margins.max(), 0) if not margins.empty else 0
-
-        # Memberikan ruang tambahan untuk label angka
-        padding = max((max_margin - min_margin) * 0.15, 5)
-
-        fig_margin.update_layout(
-            height=max(420, total_states * 28 + 100),
-            dragmode=False,
-            bargap=0.25
-        )
-
-        fig_margin.update_xaxes(
-            range=[
-                min_margin - padding,
-                max_margin + padding
-            ],
-            ticksuffix="%",
-            zeroline=True
-        )
-
-        fig_margin.update_yaxes(
-            automargin=True,
-            tickfont=dict(size=11)
-        )
-
-        fig_margin.update_traces(
-            textposition="outside",
-            textfont=dict(
-                color="#FFFFFF",
-                size=11
-            ),
-            cliponaxis=False
-        )
-
-        responsive_plotly(fig_margin)
-
-# 9. Product Profitability Analysis
 st.markdown(
     '<p class="section-title">Product Profitability Analysis</p>',
     unsafe_allow_html=True
 )
 
 with st.container(border=True):
-    responsive_plotly(
+    render_advanced(
         advanced.profit_by_subcategory()
     )
 
 
-# 10. Customer Profitability Analysis
-st.markdown(
-    '<p class="section-title">Customer Profitability Analysis</p>',
-    unsafe_allow_html=True
-)
 
-with st.container(border=True):
-    responsive_plotly(
-        advanced.top_loss_customers()
-    )
+# ==========================================
+# 11. REGIONAL PERFORMANCE ANALYSIS
+# ==========================================
 
-
-# 11. Regional Performance Analysis
 st.markdown(
     '<p class="section-title">Regional Performance Analysis</p>',
     unsafe_allow_html=True
 )
 
 with st.container(border=True):
-    responsive_plotly(
+    render_advanced(
         advanced.region_performance()
     )
 
 
-# 12. Seasonal Performance Analysis
+# ==========================================
+# 12. SEASONAL PERFORMANCE ANALYSIS
+# ==========================================
+
 st.markdown(
     '<p class="section-title">Seasonal Performance Analysis</p>',
     unsafe_allow_html=True
 )
 
 with st.container(border=True):
-    responsive_plotly(
-        advanced.monthly_seasonality()
+
+    available_years = sorted(
+        filtered_data["Year"]
+        .dropna()
+        .unique()
+        .tolist()
     )
 
+    col_filter, col_empty = st.columns([1, 3])
 
-# 13. Shipping Method Analysis
+    with col_filter:
+        seasonal_year = st.selectbox(
+            "Select Year",
+            available_years,
+            index=(
+                len(available_years) - 1
+                if available_years
+                else None
+            ),
+            key="seasonal_year"
+        )
+
+    if seasonal_year is not None:
+        render_advanced(
+            advanced.monthly_seasonality(
+                year=seasonal_year
+            )
+        )
+    else:
+        st.info("No data available.")
+
+
+# ==========================================
+# 13. SHIPPING METHOD ANALYSIS
+# ==========================================
+
 st.markdown(
     '<p class="section-title">Shipping Method Analysis</p>',
     unsafe_allow_html=True
 )
 
 with st.container(border=True):
-    responsive_plotly(
+    render_advanced(
         advanced.shipping_preference()
     )
