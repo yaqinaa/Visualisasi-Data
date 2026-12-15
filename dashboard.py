@@ -203,37 +203,22 @@ with col_risk2:
 
 # 6. Diagnostic Analytics
 st.markdown(
-    '<p class="section-title">Diagnostic Analytics – Discount & Profitability</p>',
+    '<p class="section-title">Discount & Profitability Analysis</p>',
     unsafe_allow_html=True
 )
 
-discount = DiscountAnalytics(filtered_data)
+discount_chart = DiscountAnalytics(filtered_data)
 
-# Discount Tier Analysis
 col_d1, col_d2 = st.columns(2)
 
 with col_d1:
     with st.container(border=True):
-        responsive_plotly(discount.profit_by_tier())
+        responsive_plotly(
+            discount_chart.profit_sales_by_tier()
+        )
 
 with col_d2:
     with st.container(border=True):
-        responsive_plotly(discount.loss_by_tier())
-
-# Correlation & Furniture Analysis
-col_d3, col_d4 = st.columns(2)
-
-with col_d3:
-    with st.container(border=True):
-        responsive_plotly(discount.correlation())
-
-with col_d4:
-    with st.container(border=True):
-        if filtered_data['Category'].eq('Furniture').any():
-            responsive_plotly(discount.furniture())
-        else:
-            st.info("Tidak ada data Furniture pada filter ini.")
-
-# Geographic Discount Analysis
-with st.container(border=True):
-    responsive_plotly(discount.cities())
+        responsive_plotly(
+            discount_chart.loss_by_tier()
+        )

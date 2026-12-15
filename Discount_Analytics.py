@@ -1,60 +1,135 @@
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 
-TIERS = ['0%', '1–15%', '16–20%', '21–40%', '>40%']
 
 class DiscountAnalytics:
-    def __init__(self, data):
-        self.data = data.copy()
-        self.data['Discount_Tier'] = pd.cut(self.data['Discount'], [-0.001, 0, .15, .20, .40, 1], labels=TIERS)
-        self.data['Profit_Margin'] = self.data['Profit'].div(self.data['Sales'].replace(0, float('nan'))) * 100
-        self.data['Shipping_Days'] = (pd.to_datetime(self.data['Ship Date']) - pd.to_datetime(self.data['Order Date'])).dt.days
-        self.data['Loss'] = self.data['Profit'] < 0
+    def __init__(self, df):
+        self.df = df.copy()
 
-    def summary(self):
-        t = self.data.groupby('Discount_Tier', observed=False).agg(Items=('Profit','size'), Sales=('Sales','sum'), Profit=('Profit','sum'), Loss_Rate=('Loss','mean')).reset_index()
-        t['Loss_Rate'] *= 100
-        t['Margin'] = 100 * t['Profit'].div(t['Sales'].replace(0, float('nan')))
-        return t
+    def prepare_data(self):
+        df = self.df.copy()
 
-    def profit_by_tier(self):
-        t = self.summary()
-        fig = px.bar(t, x='Discount_Tier', y='Profit', text_auto='$,.2f', title='Total Profit by Discount Tier', category_orders={'Discount_Tier': TIERS})
-        fig.update_traces(marker_color=['#16A34A' if x >= 0 else '#DC2626' for x in t.Profit], textposition='outside', cliponaxis=False)
-        fig.update_layout(xaxis_title='Discount Tier', yaxis_title='Total Profit (USD)', yaxis_tickprefix='$')
+        labels = [
+            "0%",
+            "1%–15%",
+            "16%–20%",
+            "21%–40%",
+            ">40%"
+        ]
+
+        df["Discount_Tier"] = pd.cut(
+            df["Discount"],
+            bins=[-0.001, 0, 0.15, 0.20, 0.40, 1],
+            labels=labels
+        )
+
+        df["Is_Loss"] = df["Profit"] < 0
+
+        summary = (
+            df.groupby("Discount_Tier", observed=True)
+            .agg(
+                Total_Items=("Profit", "size"),
+                Total_Sales=("Sales", "sum"),
+                Total_Profit=("Profit", "sum"),
+                Loss_Items=("Is_Loss", "sum")
+            )
+            .reset_index()
+        )
+
+        summary["Loss_Rate"] = (
+            summary["Loss_Items"] /
+            summary["Total_Items"] * 100
+        )
+
+        return summary
+
+    # VISUALISASI 1: TOTAL SALES & PROFIT
+    def profit_sales_by_tier(self):
+        summary = self.prepare_data()
+
+        fig = go.Figure()
+
+        fig.add_trace(go.Bar(
+            x=summary["Discount_Tier"],
+            y=summary["Total_Sales"],
+            name="Total Sales",
+            marker_color="#1B2631",
+            text=summary["Total_Sales"],
+            texttemplate="$%{text:,.0f}",
+            textposition="outside",
+            hovertemplate="Sales: $%{y:,.2f}<extra></extra>"
+        ))
+
+        fig.add_trace(go.Bar(
+            x=summary["Discount_Tier"],
+            y=summary["Total_Profit"],
+            name="Total Profit",
+            marker_color=[
+                "#2ECC71" if v >= 0 else "#E74C3C"
+                for v in summary["Total_Profit"]
+            ],
+            text=summary["Total_Profit"],
+            texttemplate="$%{text:,.0f}",
+            textposition="outside",
+            hovertemplate="Profit: $%{y:,.2f}<extra></extra>"
+        ))
+
+        fig.update_layout(
+            title="Total Sales and Profit by Discount Tier",
+            xaxis_title="Discount Tier",
+            yaxis_title="Amount (USD)",
+            barmode="group",
+            template="plotly_white",
+            height=500,
+            legend=dict(orientation="h")
+        )
+
+        fig.update_traces(cliponaxis=False)
+
         return fig
 
+    # VISUALISASI 2: LOSS RATE
     def loss_by_tier(self):
-        t = self.summary()
-        fig = px.bar(t, x='Discount_Tier', y='Loss_Rate', text_auto='.2f', title='Loss Rate by Discount Tier', category_orders={'Discount_Tier': TIERS})
-        fig.update_traces(marker_color=['#DC2626' if x > 50 else '#EAB308' for x in t.Loss_Rate], texttemplate='%{y:.2f}%', textposition='outside', cliponaxis=False)
-        fig.update_layout(xaxis_title='Discount Tier', yaxis_title='Loss Rate (%)', yaxis_range=[0,115])
-        return fig
+        summary = self.prepare_data()
 
-    def correlation(self):
-        cols = ['Discount','Quantity','Shipping_Days','Profit','Profit_Margin']
-        c = self.data[cols].corr(method='pearson')
-        fig = go.Figure(go.Heatmap(z=c.values, x=cols, y=cols, zmin=-1, zmax=1, colorscale='RdBu', text=c.round(4).values, texttemplate='%{text}', colorbar=dict(title='Pearson r')))
-        fig.update_layout(title='Operational Correlation Heatmap')
-        return fig
+        fig = go.Figure()
 
-    def furniture(self):
-        t = self.data[self.data.Category.eq('Furniture')].groupby('Sub-Category').agg(Profit=('Profit','sum'), Discount=('Discount','mean')).reset_index()
-        t['Discount'] *= 100
-        fig = make_subplots(specs=[[{'secondary_y': True}]])
-        fig.add_trace(go.Bar(x=t['Sub-Category'], y=t.Profit, name='Total Profit', marker_color=['#16A34A' if x>=0 else '#DC2626' for x in t.Profit]), secondary_y=False)
-        fig.add_trace(go.Scatter(x=t['Sub-Category'], y=t.Discount, name='Average Discount', mode='lines+markers', line=dict(color='#EAB308',width=3)), secondary_y=True)
-        fig.update_yaxes(title_text='Profit (USD)', secondary_y=False)
-        fig.update_yaxes(title_text='Average Discount (%)', secondary_y=True)
-        fig.update_layout(title='Discount and Profit by Furniture Sub-Category')
-        return fig
+        fig.add_trace(go.Bar(
+            x=summary["Discount_Tier"],
+            y=summary["Loss_Rate"],
+            name="Loss Rate",
+            marker_color=[
+                "#E74C3C" if v >= 50 else "#FFD700"
+                for v in summary["Loss_Rate"]
+            ],
+            text=summary["Loss_Rate"],
+            texttemplate="%{text:.2f}%",
+            textposition="outside",
+            customdata=summary[
+                ["Total_Items", "Loss_Items"]
+            ].to_numpy(),
+            hovertemplate=(
+                "Discount: %{x}<br>"
+                "Loss Rate: %{y:.2f}%<br>"
+                "Total Items: %{customdata[0]}<br>"
+                "Loss Items: %{customdata[1]}"
+                "<extra></extra>"
+            )
+        ))
 
-    def cities(self):
-        t = self.data.groupby(['City','State']).agg(Profit=('Profit','sum'), Discount=('Discount','mean'), Sales=('Sales','sum'), Items=('Profit','size')).reset_index()
-        t['Discount'] *= 100
-        t['Status'] = t.Profit.map(lambda x: 'Loss' if x<0 else 'Profit')
-        fig = px.scatter(t, x='Discount', y='Profit', size='Sales', color='Status', hover_name='City', hover_data=['State','Items','Sales'], color_discrete_map={'Profit':'#16A34A','Loss':'#DC2626'}, title='Average Discount vs Total Profit by City', labels={'Discount':'Average Discount (%)','Profit':'Total Profit (USD)'})
-        fig.add_hline(y=0, line_dash='dash')
+        fig.update_layout(
+            title="Loss Rate by Discount Tier",
+            xaxis_title="Discount Tier",
+            yaxis_title="Loss Rate (%)",
+            yaxis=dict(
+                range=[0, 115],
+                ticksuffix="%"
+            ),
+            template="plotly_white",
+            height=500,
+            showlegend=False
+        )
+
+        fig.update_traces(cliponaxis=False)
+
         return fig
