@@ -15,6 +15,7 @@ from Bubble_Chart import BubbleSalesProfit
 from Bar_Chart_Lowest_Profit import BarLowestProfitCity
 from Discount_Analytics import DiscountAnalytics
 from Furniture_Diagnostics import FurnitureDiagnostics
+from Superstore_Advanced_Analytics import SuperstoreAdvancedAnalytics
 
 # --- CONFIG & STYLING ---
 st.set_page_config(
@@ -244,4 +245,63 @@ with col_f2:
     with st.container(border=True):
         responsive_plotly(
             furniture_diag.discount_loss_chart()
+        )
+
+# Advanced Performance & Risk Analysis
+st.markdown(
+    '<p class="section-title">Advanced Performance & Risk Analysis</p>',
+    unsafe_allow_html=True
+)
+
+advanced = SuperstoreAdvancedAnalytics(filtered_data)
+
+# Visualisasi 1 dan 2
+c1, c2 = st.columns(2)
+
+with c1:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.net_loss_by_state()
+        )
+
+with c2:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.profit_by_subcategory()
+        )
+
+# Visualisasi 3 dan 4
+c3, c4 = st.columns(2)
+
+with c3:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.top_loss_customers()
+        )
+
+with c4:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.region_performance()
+        )
+
+# Visualisasi 5
+with st.container(border=True):
+    responsive_plotly(
+        advanced.margin_by_state()
+    )
+
+# Visualisasi 6 dan 7
+c5, c6 = st.columns(2)
+
+with c5:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.monthly_seasonality()
+        )
+
+with c6:
+    with st.container(border=True):
+        responsive_plotly(
+            advanced.shipping_preference()
         )
