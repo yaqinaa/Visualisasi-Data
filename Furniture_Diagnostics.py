@@ -13,7 +13,7 @@ class FurnitureDiagnostics:
             "profit": "#78A98B",
             "loss": "#D96C6C",
             "discount": "#E5BE55",
-            "text": "#E5E7EB",
+            "text": "#333333",
             "grid": "rgba(148,163,184,0.18)"
         }
 
